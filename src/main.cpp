@@ -1,7 +1,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <iostream>
-#include "core/input.hpp"
+#include <SDL3/SDL_scancode.h>
+#include "core/input/InputListener.hpp"
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -11,6 +12,8 @@
 #define APP_NAME "Iemand Naast Je"
 #define APP_VERSION "0.1"
 #define APP_IDENTIFIER "nl.hellscodebase.iemand-naast-je"
+
+using namespace Core::Input;
 
 static SDL_Window* spWindow = NULL;
 static SDL_Renderer* spRenderer = NULL;
@@ -56,13 +59,13 @@ void initialize_game(void) {
 		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when settimg renderer logical presentation: %s", SDL_GetError());
 		exit(1);
     }
-
-    Core::setup_input_handling();
 }
 
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
     if (SDL_HasEvent(SDL_EVENT_QUIT)) {
+	clean_listeners_up();
+
 #ifdef __EMSCRIPTEN__
 		emscripten_cancel_main_loop();
 #else
@@ -75,8 +78,6 @@ static void mainloop(void) {
 
 int main(int argc, char** argv) {
     initialize_game();
-
-    printf("Hello, World!\n");
 
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(mainloop, BROWSER_FPS, true);
