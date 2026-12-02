@@ -1,3 +1,0 @@
-CompileFlags:
-    Add: [-std=c++26, -Wall, -Wextra, -sUSE_SDL=3]
-    Compiler: em++

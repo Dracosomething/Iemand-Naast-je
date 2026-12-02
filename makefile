@@ -1,5 +1,7 @@
 # Add path to link with SDL3 when compiling for windows
 
+all: ; @~/Documents/emscripten/emsdk/upstream/emscripten/em++ -std=c++26 src/main.cpp -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3
+
 build-dir: ; @mkdir -p ./build/
 	 @mkdir -p ./build/web/
 	 @mkdir -p ./build/dev/
