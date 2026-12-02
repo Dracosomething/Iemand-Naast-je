@@ -64,7 +64,7 @@ void initialize_game(void) {
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
     if (SDL_HasEvent(SDL_EVENT_QUIT)) {
-	clean_listeners_up();
+		clean_listeners_up();
 
 #ifdef __EMSCRIPTEN__
 		emscripten_cancel_main_loop();
