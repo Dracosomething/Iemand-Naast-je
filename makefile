@@ -14,10 +14,10 @@ endif
 
 build: ; $(DIRS)
 
-test: build ; @em++ -std=c++26 src/main.cpp -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3
+test: build ; @em++ -std=c++26 $(SOURCES) -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3
 
-web: build ; @em++ -std=c++26 src/main.cpp -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -O2
+web: build ; @em++ -std=c++26 $(SOURCES) -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -O2
 
-linux: build ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra src/main.cpp -o ./build/linux/out
+linux: build ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra $(SOURCES) -o ./build/linux/out
 
-windows: build ; @clang++ -std=c++26 -O2 -Wall -Wextra src/main.cpp -o ./build/windows/out.exe
+windows: build ; @clang++ -std=c++26 -O2 -Wall -Wextra $(SOURCES) -o ./build/windows/out.exe
