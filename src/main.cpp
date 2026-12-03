@@ -6,6 +6,8 @@
 #include <emscripten.h>
 #endif
 
+#include "core/Rendering.hpp"
+
 #define BROWSER_FPS 0 // 0 means that it runs at the browser refresh rate
 #define APP_NAME "Iemand Naast Je"
 #define APP_VERSION "0.1"
@@ -37,12 +39,12 @@ void initialize_game(void) {
     int height = 1080;
 #endif
 
-    if (!SDL_CreateWindowAndRenderer(scApp_name, width, height, SDL_WINDOW_FULLSCREEN, &sWindow, &sRenderer)) {
+    if (!SDL_CreateWindowAndRenderer(APP_NAME, width, height, SDL_WINDOW_FULLSCREEN, &spWindow, &spRenderer)) {
 		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when creating window/renderer: %s", SDL_GetError());
 		exit(1);
     }
 
-    if (!SDL_SetRenderLogicalPresentation(sRenderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+    if (!SDL_SetRenderLogicalPresentation(spRenderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
 		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when settimg renderer logical presentation: %s", SDL_GetError());
 		exit(1);
     }

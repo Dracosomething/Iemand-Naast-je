@@ -6,7 +6,7 @@ build-dir: ; @mkdir -p ./build/
 	 @mkdir -p ./build/linux/
 	 @mkdir -p ./build/windows/
 
-test: build-dir ; @em++ -std=c++26 main.cpp -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3
+test: build-dir ; @em++ -std=c++26 src/main.cpp -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3 --embed-file assets/
 
 web: build-dir ; @em++ -std=c++26 main.cpp -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -O2
 
