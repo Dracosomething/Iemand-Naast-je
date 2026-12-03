@@ -5,8 +5,8 @@ DIRS :=
 SOURCES :=
 
 ifeq ($(OS),Windows_NT)
-    DIRS += @New-Item -ItemType "Directory" -path . -Name "build" -Force ; New-Item -ItemType "Directory" -path "./build" -Name "web" -Force ; New-Item -ItemType "Directory" -path "./build" -Name "test" -Force ; New-Item -ItemType "Directory" -path "./build" -Name "linux" -Force ; New-Item -ItemType "Directory" -path "./build" -Name "windows" -Force
-    SOURCES := $(shell Get-ChildItem -Path $(SOURCEDIR) -Filter '*.cpp' -Recurse -Name)
+    DIRS += @mkdir build\\ & mkdir build\\web\\ & mkdir build\\test\\ & mkdir build\\linux\\ & mkdir build\\windows\\
+    SOURCES := $(shell dir *.cpp /s /d)
 else
     DIRS += @mkdir -p ./build/ & mkdir -p ./build/web/ & mkdir -p ./build/test/ & mkdir -p ./build/linux/ & mkdir -p ./build/windows/
     SOURCES := $(shell find $(SOURCEDIR) -name '*.cpp')
