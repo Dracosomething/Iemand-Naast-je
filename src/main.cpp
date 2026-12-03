@@ -1,6 +1,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <iostream>
+#include "core/input/InputListener.hpp"
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -11,12 +12,14 @@
 #define APP_VERSION "0.1"
 #define APP_IDENTIFIER "nl.hellscodebase.iemand-naast-je"
 
+using namespace Core::Input;
+
 static SDL_Window* spWindow = NULL;
 static SDL_Renderer* spRenderer = NULL;
 
 void initialize_game(void) {
     if (!SDL_SetAppMetadata(APP_NAME, APP_VERSION, APP_IDENTIFIER)) {
-		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when setting app metadata: %s", SDL_GetError());
+		printf("[ERROR] Encountered error when setting app metadata: %s\n", SDL_GetError());
 		exit(1);
     }
 #ifdef __EMSCRIPTEN__
@@ -24,7 +27,7 @@ void initialize_game(void) {
 #endif
 
     if (!SDL_Init(SDL_INIT_VIDEO)) {
-		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when initializing video: %s", SDL_GetError());
+		printf("[ERROR] Encountered error when setting app metadata: %s\n", SDL_GetError());
 		exit(1);
     }
 
@@ -32,18 +35,27 @@ void initialize_game(void) {
     int width;
     int height;
     emscripten_get_screen_size(&width, &height);
+    
+    if (width > 1920) {
+	    width = 1920;
+    }
+
+    if (height > 1080) {
+	    height = 1080;
+    }
+
 #else
     int width = 1920;
     int height = 1080;
 #endif
 
-    if (!SDL_CreateWindowAndRenderer(scApp_name, width, height, SDL_WINDOW_FULLSCREEN, &sWindow, &sRenderer)) {
-		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when creating window/renderer: %s", SDL_GetError());
+    if (!SDL_CreateWindowAndRenderer(APP_NAME, width, height, SDL_WINDOW_FULLSCREEN, &spWindow, &spRenderer)) {
+		printf("[ERROR] Encountered error when creating window/renderer: %s\n", SDL_GetError());
 		exit(1);
     }
 
-    if (!SDL_SetRenderLogicalPresentation(sRenderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
-		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when settimg renderer logical presentation: %s", SDL_GetError());
+    if (!SDL_SetRenderLogicalPresentation(spRenderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+		printf("[ERROR] Encountered error when settimg renderer logical presentation: %s\n", SDL_GetError());
 		exit(1);
     }
 }
@@ -51,6 +63,8 @@ void initialize_game(void) {
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
     if (SDL_HasEvent(SDL_EVENT_QUIT)) {
+		clean_listeners_up();
+
 #ifdef __EMSCRIPTEN__
 		emscripten_cancel_main_loop();
 #else

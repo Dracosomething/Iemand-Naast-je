@@ -1,15 +1,23 @@
 # Add path to link with SDL3 when compiling for windows
 
-build-dir: ; @mkdir -p ./build/
-	 @mkdir -p ./build/web/
-	 @mkdir -p ./build/dev/
-	 @mkdir -p ./build/linux/
-	 @mkdir -p ./build/windows/
+SOURCESDOR := src
+DIRS :=
+SOURCES :=
 
-test: build-dir ; @em++ -std=c++26 main.cpp -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3
+ifeq ($(OS),Windows_NT)
+    DIRS += @mkdir build\\ & mkdir build\\web\\ & mkdir build\\test\\ & mkdir build\\linux\\ & mkdir build\\windows\\
+    SOURCES := $(shell dir *.cpp /s /d)
+else
+    DIRS += @mkdir -p ./build/ & mkdir -p ./build/web/ & mkdir -p ./build/test/ & mkdir -p ./build/linux/ & mkdir -p ./build/windows/
+    SOURCES := $(shell find $(SOURCEDIR) -name '*.cpp')
+endif
 
-web: build-dir ; @em++ -std=c++26 main.cpp -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -O2
+build: ; $(DIRS)
 
-linux: build-dir ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra main.cpp -o ./build/linux/out
+test: build ; @em++ -std=c++26 $(SOURCES) -o ./build/dev/out.html -Wall -Wextra -sUSE_SDL=3
 
-windows: build-dir ; @clang++ -std=c++26 -O2 -Wall -Wextra main.cpp -o ./build/windows/out.exe
+web: build ; @em++ -std=c++26 $(SOURCES) -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -O2
+
+linux: build ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra $(SOURCES) -o ./build/linux/out
+
+windows: build ; @clang++ -std=c++26 -O2 -Wall -Wextra $(SOURCES) -o ./build/windows/out.exe
