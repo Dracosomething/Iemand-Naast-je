@@ -37,11 +37,11 @@ void initialize_game(void) {
     emscripten_get_screen_size(&width, &height);
     
     if (width > 1920) {
-	width = 1920;
+	    width = 1920;
     }
 
     if (height > 1080) {
-	height = 1080;
+	    height = 1080;
     }
 
 #else
