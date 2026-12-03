@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL_events.h>
 #include <cstdint>
+#include <cstdio>
 #include <algorithm>
 #include <vector>
 
@@ -97,13 +98,17 @@ namespace Core::Input {
 	    args = (input_listener_args_t){ .input_device_type = input_type, .watching_key = watching_key, .handler = handler };
 	    event_handler = handle_event;
 
-	    SDL_AddEventWatch(event_handler, ((void*)&(args)));
-	
+	    if (SDL_AddEventWatch(event_handler, ((void*)&args))) {
+		    printf("[ERROR] Couldn't add event watch. %s\n", SDL_GetError());
+		    goto end;
+	    }
+
 	    sg_registered_listeners.push_back(this);
+end:
     }
 
     InputListener::~InputListener() {
-	    SDL_RemoveEventWatch(event_handler, ((void*)&(args)));
+	    SDL_RemoveEventWatch(event_handler, ((void*)&args));
 
 	    auto new_end = std::remove(sg_registered_listeners.begin(), sg_registered_listeners.end(), this);
 	    sg_registered_listeners.erase(new_end, sg_registered_listeners.end());
