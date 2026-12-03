@@ -6,10 +6,14 @@
 #include <emscripten.h>
 #endif
 
+#include "core/DeltaTime.hpp"
+
 #define BROWSER_FPS 0 // 0 means that it runs at the browser refresh rate
 #define APP_NAME "Iemand Naast Je"
 #define APP_VERSION "0.1"
 #define APP_IDENTIFIER "nl.hellscodebase.iemand-naast-je"
+
+using namespace Core;
 
 static SDL_Window* spWindow = NULL;
 static SDL_Renderer* spRenderer = NULL;
@@ -59,6 +63,8 @@ static void mainloop(void) {
     }
 
     // true game logic
+
+    calculate_delta_time();
 }
 
 int main(int argc, char** argv) {
