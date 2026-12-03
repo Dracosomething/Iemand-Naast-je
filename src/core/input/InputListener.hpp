@@ -14,22 +14,22 @@
 namespace Core::Input {
     bool check_if_input_event(SDL_Event* event) {
 		return event->type == SDL_EVENT_KEY_UP || event->type == SDL_EVENT_MOUSE_BUTTON_UP ||
-	           event->type == SDL_EVENT_GAMEPAD_BUTTON_UP || event->type == SDL_EVENT_FINGER_UP ||
-		    event->type == SDL_EVENT_PEN_UP;
+			event->type == SDL_EVENT_GAMEPAD_BUTTON_UP || event->type == SDL_EVENT_FINGER_UP ||
+			event->type == SDL_EVENT_PEN_UP;
     }
 
     SDL_EventType get_event_type_of_input(INPUT_TYPE_t input_device) {
 	    switch (input_device) {
 	    case INPUT_TYPE_KEYBOARD:
-		return SDL_EVENT_KEY_UP;
+		    return SDL_EVENT_KEY_UP;
 	    case INPUT_TYPE_MOUSE:
-		return SDL_EVENT_MOUSE_BUTTON_UP;
+		    return SDL_EVENT_MOUSE_BUTTON_UP;
 	    case INPUT_TYPE_CONTROLLER:
-		return SDL_EVENT_GAMEPAD_BUTTON_UP;
+		    return SDL_EVENT_GAMEPAD_BUTTON_UP;
 	    case INPUT_TYPE_TOUCH:
-		return SDL_EVENT_FINGER_UP;
+		    return SDL_EVENT_FINGER_UP;
 	    case INPUT_TYPE_PEN:
-		return SDL_EVENT_PEN_UP;
+		    return SDL_EVENT_PEN_UP;
 	    }
     }
 
@@ -42,21 +42,21 @@ namespace Core::Input {
     bool check_input_device_conditions(INPUT_TYPE_t input_device_type, watching_key_t watching_key, SDL_Event* event) {
 	    switch (input_device_type) {
 	    case INPUT_TYPE_KEYBOARD:
-		return (event->key.scancode == watching_key.scancode || event->key.key == watching_key.keycode) && !event->key.down;
+		    return (event->key.scancode == watching_key.scancode || event->key.key == watching_key.keycode) && !event->key.down;
 	    case INPUT_TYPE_MOUSE:
-		return event->button.button == watching_key.mouse && event->button.clicks == 1 && !event->button.down;
+		    return event->button.button == watching_key.mouse && event->button.clicks == 1 && !event->button.down;
 	    case INPUT_TYPE_CONTROLLER:
-		return event->gbutton.button == watching_key.controller && !event->gbutton.down;
+		    return event->gbutton.button == watching_key.controller && !event->gbutton.down;
 	    case INPUT_TYPE_TOUCH:
-		return event->tfinger.pressure > 0;
+		    return event->tfinger.pressure > 0;
 	    case INPUT_TYPE_PEN:
-		return !event->ptouch.down;
+		    return !event->ptouch.down;
 	    }
     }
 
     bool is_input_received(SDL_Event* event, INPUT_TYPE_t input_device_type, watching_key_t watching_key = {0}) {
 	    if (!is_event_of_type(input_device_type, event)) {
-		return false;
+		    return false;
 	    }
 	 
 	    return check_input_device_conditions(input_device_type, watching_key, event);
@@ -76,7 +76,7 @@ namespace Core::Input {
 
     void clean_listeners_up() {
 	    for (InputListener* listener : sg_registered_listeners) {
-		delete listener;
+		    delete listener;
 	    }
     }
 
@@ -85,11 +85,11 @@ namespace Core::Input {
 	    input_listener_args_t args = *((input_listener_args_t*)user_data);
 
 	    if (!check_if_input_event(event) || !is_input_received(event, args.input_device_type, args.watching_key)) {
-		return false;
+		    return false;
 	    }
 
 	    args.handler();
-
+    
 	    return true;
     }
 
