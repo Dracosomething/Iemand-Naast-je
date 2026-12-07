@@ -77,10 +77,6 @@ static void mainloop(void) {
 int main(int argc, char** argv) {
     initialize_game();
 
-    SDL_Surface* surface = Core::load_png("assets/test.png");
-    
-    Core::unload_png(surface);
-
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(mainloop, BROWSER_FPS, true);
 #else
