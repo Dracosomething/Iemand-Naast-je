@@ -48,7 +48,12 @@ void initialize_game(void) {
 		SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Encountered error when settimg renderer logical presentation: %s", SDL_GetError());
 		exit(1);
     }
+
+    Core::set_background(spRenderer, "assets/bg.png");
 }
+
+Core::sprite s = (Core::sprite){ .exp = Core::happy, .pos = Core::normal, .nam = "test-sprite" };
+int t = 0;
 
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
@@ -61,6 +66,18 @@ static void mainloop(void) {
     }
 
     // true game logic
+
+    t++;
+    Core::render_sprite(spRenderer, s);
+    if (t == 50) {
+	s.exp = Core::angry;
+    }
+    if (t == 100) {
+	s.pos = Core::thumbs_up;
+    }
+    if (t == 150) {
+	s.exp = Core::mid;
+    }
 }
 
 int main(int argc, char** argv) {
