@@ -1,16 +1,13 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include <iostream>
 #include <SDL3/SDL_filesystem.h>
-
-#include "core/ImageLoader.hpp"
-
-using namespace Core;
+#include <iostream>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
 
+#include "core/loaders/ImageLoader.hpp"
 #include "core/DeltaTime.hpp"
 
 #define BROWSER_FPS 0 // 0 means that it runs at the browser refresh rate
@@ -20,8 +17,8 @@ using namespace Core;
 
 using namespace Core;
 
-static SDL_Window* spWindow = NULL;
-static SDL_Renderer* spRenderer = NULL;
+static SDL_Window* spWindow = nullptr;
+static SDL_Renderer* spRenderer = nullptr;
 
 void initialize_game(void) {
     if (!SDL_SetAppMetadata(APP_NAME, APP_VERSION, APP_IDENTIFIER)) {
