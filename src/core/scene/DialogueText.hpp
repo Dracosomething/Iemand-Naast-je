@@ -1,5 +1,5 @@
 #ifndef DIALOGUE_TEXT_T
-#define DIALOUGE_TEXT_T
+#define DIALOGUE_TEXT_T
 
 #include <vector>
 #include <SDL3/SDL_audio.h>

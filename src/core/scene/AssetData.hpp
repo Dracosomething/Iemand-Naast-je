@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <SDL3/SDL_audio.h>
+#include "CharacterData.hpp"
 
 namespace Core::Scene {
     typedef struct {
