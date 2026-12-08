@@ -15,9 +15,9 @@ endif
 build:
 	$(DIRS)
 
-test: build ; @em++ -std=c++26 src/main.cpp -o ./build/test/out.html -Wall -Wextra -sUSE_SDL=3 --embed-file $(ASSETSDIR)
+test: build ; @em++ -std=c++26 src/main.cpp -o ./build/test/out.html -Wall -Wextra -sUSE_SDL=3 -sUSE_SDL_TTF=3 --embed-file $(ASSETSDIR)
 
-web: build ; @em++ -std=c++26 src/main.cpp -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -O2 --embed-file $(ASSETSDIR)
+web: build ; @em++ -std=c++26 src/main.cpp -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -sUSE_SDL_TTF=3 -O2 --embed-file $(ASSETSDIR)
 
 linux: build ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra src/main.cpp -o ./build/linux/out
 
