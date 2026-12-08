@@ -14,7 +14,7 @@ using namespace Core::Input;
 
 static std::vector<InputListener*> sg_registered_listeners;
 
-bool Core::Input::check_if_input_event(SDL_Event* event) {
+inline bool Core::Input::check_if_input_event(SDL_Event* event) {
     return event->type == SDL_EVENT_KEY_UP || event->type == SDL_EVENT_MOUSE_BUTTON_UP ||
 	    event->type == SDL_EVENT_GAMEPAD_BUTTON_UP || event->type == SDL_EVENT_FINGER_UP ||
 	    event->type == SDL_EVENT_PEN_UP;
@@ -36,7 +36,7 @@ SDL_EventType Core::Input::get_event_type_of_input(INPUT_TYPE_t input_device) {
 }
 
 
-bool Core::Input::is_event_of_type(INPUT_TYPE_t input_device, SDL_Event* event) {
+inline bool Core::Input::is_event_of_type(INPUT_TYPE_t input_device, SDL_Event* event) {
     SDL_EventType event_type = Core::Input::get_event_type_of_input(input_device);
 	
     return event->type == event_type;
@@ -65,7 +65,7 @@ bool Core::Input::is_input_received(SDL_Event* event, INPUT_TYPE_t input_device_
     return Core::Input::check_input_device_conditions(input_device_type, watching_key, event);
 }
 
-void Core::Input::clean_listeners_up() {
+inline void Core::Input::clean_listeners_up() {
     for (Core::Input::InputListener* listener : sg_registered_listeners) {
 	    delete listener;
     }
