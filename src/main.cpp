@@ -50,14 +50,14 @@ void initialize_game(void) {
     }
 
     Core::set_background(spRenderer, "assets/bg.png");
+	// Core::set_sprite(spRenderer, "assets/test-sprite/angy_normal.png");
 }
 
-Core::sprite s = (Core::sprite){ .exp = Core::happy, .pos = Core::normal, .nam = "test-sprite" };
-int t = 0;
 
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
     if (SDL_HasEvent(SDL_EVENT_QUIT)) {
+    	Core::clean_buffer();
 #ifdef __EMSCRIPTEN__
 		emscripten_cancel_main_loop();
 #else
@@ -66,18 +66,7 @@ static void mainloop(void) {
     }
 
     // true game logic
-
-    t++;
-    Core::render_sprite(spRenderer, s);
-    if (t == 50) {
-	s.exp = Core::angry;
-    }
-    if (t == 100) {
-	s.pos = Core::thumbs_up;
-    }
-    if (t == 150) {
-	s.exp = Core::mid;
-    }
+	Core::update_renderer(spRenderer);
 }
 
 int main(int argc, char** argv) {

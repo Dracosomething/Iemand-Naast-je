@@ -5,106 +5,93 @@
 #include <SDL3/SDL_surface.h>
 #include <SDL3/SDL.h>
 #include <cstdio>
+#include <vector>
 
 namespace Core {
+	typedef struct {
+		SDL_Texture* background;
+		std::vector<SDL_Surface*> sprites; // moet sprite classen opslaan
+	} render_targets_t;
+
+	static render_targets_t render_targets;
+
+	// render update function
+	// elke keer opnieuw renderen clear renderer
+	// render buffer cleanup function
+
+	// set background of render targets
     void set_background(SDL_Renderer* renderer, char* path) {
-	SDL_Texture* texture = SDL_LoadTexture(renderer, path);
+    	if (render_targets.background != nullptr) {
+    		SDL_DestroyTexture(render_targets.background);
+    	}
 
-	if (texture == nullptr) {
-	    printf("Error\n");
-	    return;
-	}
+    	SDL_Surface* surface = SDL_LoadSurface(path);
 
-	if (!SDL_RenderTexture(renderer, texture, nullptr, nullptr)) {
-	    printf("Crash %s\n", SDL_GetError());
-	    return;
-	}
+		if (surface == nullptr) {
+			printf("Could not load file at %s as surface: %s\n", path, SDL_GetError());
+			return;
+		}
 
-	SDL_RenderPresent(renderer);
+    	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
 
-	SDL_DestroyTexture(texture);
+    	if (texture == nullptr) {
+    		printf("Could not convert surface to texture: %s\n", SDL_GetError());
+    		return;
+    	}
+
+		render_targets.background =  texture;
+		SDL_DestroySurface(surface);
+		// SDL_DestroyTexture(texture);
     }
 
-    typedef enum {
-	happy,
-	sad,
-	mid,
-	angry
-    } expression;
+	// add new sprite to render
+	SDL_Surface* add_sprite(char* path) {
+    	SDL_Surface* surface = SDL_LoadSurface(path);
 
-    typedef enum {
-	normal,
-	thumbs_up
-    } pose;
+    	if (surface == nullptr) {
+    		printf("Could not load file at %s as surface: %s\n", path, SDL_GetError());
+    		return nullptr;
+    	}
 
-    typedef struct {
-	expression exp;
-	pose pos;
-	const char* nam;
-	SDL_Surface surf;
-    } sprite;
-
-    char* get_expression_name(expression exp) {
-	switch (exp) {
-	case happy:
-	    return "happy";
-	case sad:
-	    return "sad";
-	case mid:
-	    return "mid";
-	case angry:
-	    return "angry";
-	}
+		render_targets.sprites.push_back(surface);
+    	return surface;
     }
 
-    char* get_pose_name(pose pos) {
-	switch (pos) {
-	case normal:
-	    return "normal";
-	case thumbs_up:
-	    return "thumbs";
-	}
+	void manipulate_sprite() {
+
     }
 
-    void render_sprite(SDL_Renderer* renderer, sprite* sprit) {
-	char* expression_name = get_expression_name(sprit->exp);
-	char* pose_name = get_pose_name(sprit->pos);
-	char* texture_path = sprintf("assets/%s/%s_%s.png", sprit->nam, expression_name, pose_name);
+	void update_renderer(SDL_Renderer* renderer) {
+    	SDL_RenderClear(renderer);
+	    if (render_targets.background != nullptr) {
+	    	if (!SDL_RenderTexture(renderer, render_targets.background, nullptr, nullptr)) {
+	    		printf("Could not write texture to renderer: %s\n", SDL_GetError());
+	    		return;
+	    	}
+	    }
 
-	if (sprit->surf != nullptr) {
-	    SDL_ClearSurface(sprit->surf);
-	    return;
-	}
+    	for (SDL_Surface* sprite: render_targets.sprites) {
+    		SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, sprite);
+    		if (!SDL_RenderTexture(renderer, texture, nullptr, nullptr)) {
+    			printf("Could not write texture to renderer: %s\n", SDL_GetError());
+    			return;
+    		}
+    		SDL_DestroyTexture(texture);
+    	}
 
-	sprit->surf = SDL_LoadPNG(texture_path);
+    	SDL_RenderPresent(renderer);
+    }
 
-	if (sprit->surf == nullptr) {
-	    printf("Error\n");
-	    return;
-	}
+	void clean_buffer() {
+	    if (render_targets.background != nullptr) {
+	    	SDL_DestroyTexture(render_targets.background);
+	    }
 
-	sprit->surf = SDL_ScaleSurface(sprit->surf, sprit->surf->w / 2, sprit->surf->h / 2, SDL_SCALEMODE_NEAREST);
-
-	if (sprit->surf == nullptr) {
-	    printf("Error\n");
-	    return;
-	}
-
-	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, sprit->surf);
-	
-	if (texture == nullptr) {
-	    printf("Error\n");
-	    return;
-	}
-
-	if (!SDL_RenderTexture(renderer, texture, nullptr, nullptr)) {
-	    printf("Crash %s\n", SDL_GetError());
-	    return;
-	}
-
-	SDL_RenderPresent(renderer);
-
-	SDL_DestroyTexture(texture);
+	    for (SDL_Surface* sprite: render_targets.sprites) {
+	    	if (sprite != nullptr) {
+	    		SDL_DestroySurface(sprite);
+	    	}
+	    }
     }
 }
 
