@@ -6,8 +6,6 @@
 #include <emscripten.h>
 #endif
 
-#include "core/scene/Scene.hpp"
-
 #define BROWSER_FPS 0 // 0 means that it runs at the browser refresh rate
 #define APP_NAME "Iemand Naast Je"
 #define APP_VERSION "0.1"
