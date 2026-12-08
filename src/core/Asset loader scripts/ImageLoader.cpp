@@ -1,16 +1,9 @@
-#ifndef IMAGE_LOADER_HPP
-#define IMAGE_LOADER_HPP
+#include "ImageLoader.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_surface.h>
 
-#ifdef __EMSCRIPTEN__
-#include <emscripten.h>
-#endif
-
-namespace Core {	
-
-	SDL_Surface* load_png(const char* path) {
+	SDL_Surface* Core::load_png(const char* path) {
 		SDL_Surface* surface = SDL_LoadPNG(path);
 
 		if (surface == nullptr) {
@@ -25,7 +18,7 @@ namespace Core {
 	}
 		
 	
-	void unload_png(SDL_Surface* surface) {
+	void Core::unload_png(SDL_Surface* surface) {
 		if (surface == nullptr) {
 			printf("Failed to unload image: surface is null\n");
 
@@ -38,5 +31,3 @@ namespace Core {
 
 		return;
 	}
-}
-#endif
