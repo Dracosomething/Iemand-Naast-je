@@ -143,3 +143,9 @@ struct x {
 - Elke class eigen file.
 - Structs en unions in een eigen file, hier moeten de bijbehoorende functies.
 - Macros in specifieke files.
+
+# Files
+- Gebruik header files voor definities en .cpp files voor het aangeven wat ergens in zit.
+
+# Classes
+- De access modifier tags indenteer je niet.
