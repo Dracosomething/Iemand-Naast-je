@@ -9,6 +9,7 @@
 
 #include "core/loaders/ImageLoader.hpp"
 #include "core/DeltaTime.hpp"
+#include "core/TextRenderer.hpp"
 
 #define BROWSER_FPS 0 // 0 means that it runs at the browser refresh rate
 #define APP_NAME "Iemand Naast Je"
@@ -60,11 +61,16 @@ void initialize_game(void) {
 		printf("[ERROR] Encountered error when setting renderer logical presentation: %s\n", SDL_GetError());
 		exit(1);
     }
+
+    initialize_ttf();
+
+    set_text((dialogue_data_t){ .character = "timmy", .text_data = { (dialogue_text_t){ .text = "Hello, ", .pause_sound = false }, (dialogue_text_t){ .text = "World!", .pause_sound = false }}});
 }
 
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
     if (SDL_HasEvent(SDL_EVENT_QUIT)) {
+		uninitialize_ttf();
 #ifdef __EMSCRIPTEN__
 		emscripten_cancel_main_loop();
 #else
@@ -73,8 +79,8 @@ static void mainloop(void) {
     }
 
     // true game logic
-
     calculate_delta_time();
+    render_text();
 }
 
 int main(int argc, char** argv) {
