@@ -10,6 +10,7 @@
 
 #include "scene/DialogueData.hpp"
 #include "loaders/ImageLoader.hpp"
+#include "DeltaTime.hpp"
 
 #define VERY_SMALL_TEXT_SIZE 28
 #define SMALL_TEXT_SIZE 30
@@ -27,6 +28,7 @@ static TTF_TextEngine* sp_text_engine = nullptr;
 static dialogue_data_t s_current_text = {};
 static SDL_Surface* sp_name_box = nullptr;
 static SDL_Surface* sp_text_box = nullptr;
+// Add something to save the current text and length
 
 namespace Core {
     void initialize_ttf() {
@@ -141,6 +143,14 @@ namespace Core {
 	    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
 	    return;
 	}
+
+	// Make this work by index
+	static int text_data_index = 0;
+
+	dialogue_text_t text = s_current_text.text_data[text_data_index];
+
+	int new_character_count = (int)std::floor(get_delta_time() / 60);
+	int text_length = strlen(text.text);
 
 	for (dialogue_text_t text : s_current_text.text_data) {
 	    if (!TTF_AppendTextString(dialogue, text.text, strlen(text.text))) {
