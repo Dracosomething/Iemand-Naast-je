@@ -17,9 +17,10 @@
 #define APP_IDENTIFIER "nl.hellscodebase.iemand-naast-je"
 
 using namespace Core;
+using namespace Core::Scene;
 
-static SDL_Window* spWindow = nullptr;
-static SDL_Renderer* spRenderer = nullptr;
+static SDL_Window* sp_window = nullptr;
+static SDL_Renderer* sp_renderer = nullptr;
 
 void initialize_game(void) {
     if (!SDL_SetAppMetadata(APP_NAME, APP_VERSION, APP_IDENTIFIER)) {
@@ -52,24 +53,26 @@ void initialize_game(void) {
     int height = 1080;
 #endif
 
-    if (!SDL_CreateWindowAndRenderer(APP_NAME, width, height, SDL_WINDOW_FULLSCREEN, &spWindow, &spRenderer)) {
+    if (!SDL_CreateWindowAndRenderer(APP_NAME, width, height, SDL_WINDOW_FULLSCREEN, &sp_window, &sp_renderer)) {
 		printf("[ERROR] Encountered error when creating window/renderer: %s\n", SDL_GetError());
 		exit(1);
     }
 
-    if (!SDL_SetRenderLogicalPresentation(spRenderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+    if (!SDL_SetRenderLogicalPresentation(sp_renderer, width, height, SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
 		printf("[ERROR] Encountered error when setting renderer logical presentation: %s\n", SDL_GetError());
 		exit(1);
     }
 
     initialize_ttf();
+    load_assets();
 
-    set_text((dialogue_data_t){ .character = "timmy", .text_data = { (dialogue_text_t){ .text = "Hello, ", .pause_sound = false }, (dialogue_text_t){ .text = "World!", .pause_sound = false }}});
+    set_text((dialogue_data_t){ .character = "Sir timothy the third sir", .text_data = { (dialogue_text_t){ .text = " Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus quis urna at ex commodo porta. Aenean rutrum dignissim velit, eu facilisis magna egestas quis. Mauris faucibus a ex id dictum. Donec dapibus metus in tortor tristique, eu mattis ligula ullamcorper. Morbi non luctus nulla, a tempus libero. Nulla facilisi. Vestibulum velit leo, gravida sed lacinia eget, volutpat in magna. ", .pause_sound = false }}});
 }
 
 static void mainloop(void) {
     // We check if we have a quit event and exit the game
     if (SDL_HasEvent(SDL_EVENT_QUIT)) {
+		unload_assets();
 		uninitialize_ttf();
 #ifdef __EMSCRIPTEN__
 		emscripten_cancel_main_loop();
@@ -80,7 +83,7 @@ static void mainloop(void) {
 
     // true game logic
     calculate_delta_time();
-    render_text();
+    render_text(sp_renderer, sp_window);
 }
 
 int main(int argc, char** argv) {

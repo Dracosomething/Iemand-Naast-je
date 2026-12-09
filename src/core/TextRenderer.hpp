@@ -6,21 +6,27 @@
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_surface.h>
 #include <cstring>
+#include <cmath>
+
 #include "scene/DialogueData.hpp"
 #include "loaders/ImageLoader.hpp"
 
-#define VERY_SMALL_TEXT_SIZE 8
-#define SMALL_TEXT_SIZE 10
-#define NORMAL_TEXT_SIZE 12
-#define NAME_TEXT_SIZE 14
-#define LARGE_TEXT_SIZE 18
-#define VERY_LARGE_TEXT_SIZE 24
+#define VERY_SMALL_TEXT_SIZE 28
+#define SMALL_TEXT_SIZE 30
+#define NORMAL_TEXT_SIZE 32
+#define NAME_TEXT_SIZE 36
+#define LARGE_TEXT_SIZE 38
+#define VERY_LARGE_TEXT_SIZE 44
+#define NAME_BOX_BORDER_SIZE 6
 
 using namespace Core::Scene;
+using namespace Core::Loaders;
 
 static TTF_Font* sp_font = nullptr;
 static TTF_TextEngine* sp_text_engine = nullptr;
 static dialogue_data_t s_current_text = {};
+static SDL_Surface* sp_name_box = nullptr;
+static SDL_Surface* sp_text_box = nullptr;
 
 namespace Core {
     void initialize_ttf() {
@@ -29,7 +35,7 @@ namespace Core {
 		exit(1);
 	}
 
-	if ((sp_font = TTF_OpenFont("assets/font/42dotSans.ttf", 12)) == nullptr) {
+	if ((sp_font = TTF_OpenFont("assets/font/42dotSans.ttf", NORMAL_TEXT_SIZE)) == nullptr) {
 		printf("[ERROR] Failed to open font \"assets/font/42dotSans.ttf\": %s\n", SDL_GetError());
 		exit(1);
 	}
@@ -47,7 +53,17 @@ namespace Core {
     }
 
     inline void set_text(dialogue_data_t text) {
-	sp_current_text = text;
+	s_current_text = text;
+    }
+
+    void load_assets() {
+	sp_name_box = load_png("assets/NamePlate.png");
+	sp_text_box = load_png("assets/TextBox.png");
+    }
+
+    void unload_assets() {
+	unload_png(sp_name_box);
+	unload_png(sp_text_box);
     }
 
     void render_name(SDL_Surface* surface) {
@@ -61,6 +77,8 @@ namespace Core {
 		printf("[ERROR] Failed to change font size: %s\n", SDL_GetError());
 		return;
 	}
+
+	TTF_SetFontStyle(copy, TTF_STYLE_BOLD);
 	
 	size_t name_length = strlen(s_current_text.character);
 
@@ -70,7 +88,33 @@ namespace Core {
 		return;
 	}
 
-	if (!TTF_DrawSurfaceText(text, 5, 5, surface)) {
+	TTF_SetTextColor(text, 0, 0, 0, 255);
+
+	int width;
+	int height;
+
+	TTF_GetStringSize(copy, s_current_text.character, 0, &width, &height);
+	
+	int name_box_width = surface->w - (NAME_BOX_BORDER_SIZE * 2);
+
+	if (width > name_box_width) {
+	    float ratio = (float)width / (float)name_box_width;
+	    int new_size = (int)std::floorf(((float)NAME_TEXT_SIZE / (float)ratio)) - 1;
+
+	    if (!TTF_SetFontSize(copy, new_size)) {
+		printf("[ERROR] Failed to change font size: %s\n", SDL_GetError());
+		return;
+	    }
+	    
+	    if (!TTF_SetTextFont(text, copy)) {
+		printf("[ERROR] Failed to change text font: %s\n", SDL_GetError());
+		return;
+	    }
+
+	    TTF_GetStringSize(copy, s_current_text.character, 0, &width, &height);
+	}
+
+	if (!TTF_DrawSurfaceText(text, NAME_BOX_BORDER_SIZE, (surface->h / 2) - (height / 2), surface)) {
 		printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
 		return;
 	}
@@ -88,7 +132,7 @@ namespace Core {
 
 	TTF_Text* dialogue = TTF_CreateText(sp_text_engine, copy, "", 0);
 
-	if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 10))) {
+	if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
 		printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
 		return;
 	}
@@ -99,7 +143,7 @@ namespace Core {
 	}
 
 	for (dialogue_text_t text : s_current_text.text_data) {
-	    if (!TTF_AppendTextString(dialogue, text.text, 0)) {
+	    if (!TTF_AppendTextString(dialogue, text.text, strlen(text.text))) {
 		printf("[ERROR] Couldn't append text to dialogue: %s\n", SDL_GetError());
 		return;
 	    }
@@ -107,9 +151,9 @@ namespace Core {
 	    // logic for sound
 	}
 
-	int start = surface->h - 5;
+	TTF_SetTextColor(dialogue, 0, 0, 0, 255);
 
-	if (!TTF_DrawSurfaceText(dialogue, 5, start, surface)) {
+	if (!TTF_DrawSurfaceText(dialogue, 25, 25, surface)) {
 		printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
 		return;
 	}
@@ -119,12 +163,9 @@ namespace Core {
     }
 
     void render_text(SDL_Renderer* renderer, SDL_Window* window) {
-	if (sp_current_text == nullptr) {
+	if (s_current_text.text_data.empty() && s_current_text.character == nullptr) {
 	    return;
 	}
-
-	SDL_Surface* name_box = load_png("assets/NamePlate.png");
-	SDL_Surface* text_box = load_png("assets/TextBox.png");
 
 	int width;
 	int height;
@@ -133,28 +174,25 @@ namespace Core {
 	    return;
 	}
 
-	render_name(name_box);
-	render_dialogue(text_box);
+	render_name(sp_name_box);
+	render_dialogue(sp_text_box);
 
-	SDL_Texture* name_box_texture = SDL_CreateTextureFromSurface(renderer, name_box);
+	SDL_Texture* name_box_texture = SDL_CreateTextureFromSurface(renderer, sp_name_box);
 	if (name_box_texture == nullptr) {
 	    printf("[ERROR] Failed to turn name_box surface into texture: %s\n", SDL_GetError());
 	    return;
 	}
 
-	SDL_Texture* text_box_texture = SDL_CreateTextureFromSurface(renderer, text_box);
+	SDL_Texture* text_box_texture = SDL_CreateTextureFromSurface(renderer, sp_text_box);
 	if (text_box_texture == nullptr) {
 	    printf("[ERROR] Failed to turn text_box surface into texture: %s\n", SDL_GetError());
 	    return;
 	}
 
-	unload_png(name_box);
-	unload_png(text_box);
-
 	SDL_RenderClear(renderer);
 
-	SDL_FRect text_box_pos = (SDL_FRect){ .x = 10, .y = 10, .w = (float)(text_box_texture->w), .h = (float)(text_box_texture->h) };
-	SDL_FRect name_box_pos = (SDL_FRect){ .x = 10, .y = ((((float)height) / 2) - 50), .w = (float)(name_box_texture->w), .h = (float)(name_box_texture->h) };
+	SDL_FRect text_box_pos = (SDL_FRect){ .x = ((float)width / 2) - ((float)text_box_texture->w / 2), .y = (float)(height - text_box_texture->h - 10), .w = (float)(text_box_texture->w), .h = (float)(text_box_texture->h) };
+	SDL_FRect name_box_pos = (SDL_FRect){ .x = text_box_pos.x, .y = (float)(text_box_pos.y - name_box_texture->h - 15), .w = (float)(name_box_texture->w), .h = (float)(name_box_texture->h) };
 
 	SDL_RenderTexture(renderer, text_box_texture, nullptr, &text_box_pos);
 	SDL_RenderTexture(renderer, name_box_texture, nullptr, &name_box_pos);

@@ -12,13 +12,14 @@ else
     SOURCES := $(shell find $(SOURCESDIR) -name '*.cpp')
 endif
 
-build:
-	$(DIRS)
+tmp: ; echo $(SOURCES)
 
-test: build ; @em++ -std=c++26 src/main.cpp -o ./build/test/out.html -Wall -Wextra -sUSE_SDL=3 -sUSE_SDL_TTF=3 --embed-file $(ASSETSDIR)
+build: tmp ; $(DIRS)
 
-web: build ; @em++ -std=c++26 src/main.cpp -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -sUSE_SDL_TTF=3 -O2 --embed-file $(ASSETSDIR)
+test: build ; @em++ -std=c++26 $(SOURCES) -o ./build/test/out.html -Wall -Wextra -sUSE_SDL=3 -sUSE_SDL_TTF=3 --embed-file $(ASSETSDIR)
 
-linux: build ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra src/main.cpp -o ./build/linux/out
+web: build ; @em++ -std=c++26 $(SOURCES) -o ./build/web/out.js -Wall -Wextra -sUSE_SDL=3 -sUSE_SDL_TTF=3 -O2 --embed-file $(ASSETSDIR)
 
-windows: build ; @clang++ -std=c++26 -O2 -Wall -Wextra src/main.cpp -o ./build/windows/out.exe
+linux: build ; @g++ -x c++ -std=c++26 -O2 -Wall -Wextra $(SOURCES) -o ./build/linux/out
+
+windows: build ; @clang++ -std=c++26 -O2 -Wall -Wextra $(SOURCES) -o ./build/windows/out.exe

@@ -15,5 +15,5 @@ void Core::calculate_delta_time(void) {
     sg_last = sg_now;
     sg_now = SDL_GetPerformanceCounter();
 
-    sg_delta_time = (double)((NOW - LAST)*1000 / (double)SDL_GetPerformanceFrequency());
+    sg_delta_time = (double)((sg_now - sg_last)*1000 / (double)SDL_GetPerformanceFrequency());
 }
