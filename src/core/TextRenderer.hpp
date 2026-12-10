@@ -29,6 +29,7 @@ static dialogue_data_t s_current_text = {};
 static SDL_Surface* sp_name_box = nullptr;
 static SDL_Surface* sp_text_box = nullptr;
 // Add something to save the current text and length
+static float timer = .0f;
 
 namespace Core {
     void initialize_ttf() {
@@ -126,6 +127,19 @@ namespace Core {
     }
 
     void render_dialogue(SDL_Surface* surface) {
+	timer += get_delta_time();
+
+	int new_character_count = 0;
+	printf("timer: %f, delta_time: %f\n", timer, get_delta_time());
+	while (timer >= 0.025) {
+	    new_character_count++;
+	    timer -= 0.025;
+	}
+
+	if (new_character_count == 0) {
+	    return;
+	}
+
 	TTF_Font* copy = TTF_CopyFont(sp_font);
 	if (copy == nullptr) {
 		printf("[ERROR] Couldn't copy font: %s\n", SDL_GetError());
@@ -134,32 +148,54 @@ namespace Core {
 
 	TTF_Text* dialogue = TTF_CreateText(sp_text_engine, copy, "", 0);
 
-	if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
-		printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
-		return;
-	}
-
 	if (dialogue == nullptr) {
 	    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
 	    return;
 	}
 
-	// Make this work by index
-	static int text_data_index = 0;
+	if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
+		printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
+		return;
+	}
 
-	dialogue_text_t text = s_current_text.text_data[text_data_index];
+	static int s_text_index = 0;
+	static int s_text_data_index = 0;
 
-	int new_character_count = (int)std::floor(get_delta_time() / 60);
+	if (s_text_data_index >= s_current_text.text_data.size()) {    
+	    TTF_DestroyText(dialogue);
+	    TTF_CloseFont(copy);
+	    return;
+	}
+
+	dialogue_text_t text = s_current_text.text_data[s_text_data_index];
+
 	int text_length = strlen(text.text);
+	
+	int char_index = 0;
+	for (int i = 0; i < new_character_count + s_text_index; i++) {
+	    if (s_text_index == text_length) {
+		new_character_count -= i;
+		if (new_character_count == 0) {
+		    break;
+		}
+		s_text_index = 0;
+		char_index = 0;
+		s_text_data_index++;
+		if (s_text_data_index >= s_current_text.text_data.size()) {
+		    break;
+		}
 
-	for (dialogue_text_t text : s_current_text.text_data) {
-	    if (!TTF_AppendTextString(dialogue, text.text, strlen(text.text))) {
+		text = s_current_text.text_data[s_text_data_index];
+	    }
+
+	    char c = text.text[++char_index];
+	    if (!TTF_AppendTextString(dialogue, &c, 1)) {
 		printf("[ERROR] Couldn't append text to dialogue: %s\n", SDL_GetError());
 		return;
 	    }
-
-	    // logic for sound
 	}
+
+	s_text_index = char_index;
 
 	TTF_SetTextColor(dialogue, 0, 0, 0, 255);
 
@@ -172,6 +208,7 @@ namespace Core {
 	TTF_CloseFont(copy);
     }
 
+    // First render full dialogue
     void render_text(SDL_Renderer* renderer, SDL_Window* window) {
 	if (s_current_text.text_data.empty() && s_current_text.character == nullptr) {
 	    return;

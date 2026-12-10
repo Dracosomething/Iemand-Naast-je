@@ -66,7 +66,7 @@ void initialize_game(void) {
     initialize_ttf();
     load_assets();
 
-    set_text((dialogue_data_t){ .character = "Sir timothy the third sir", .text_data = { (dialogue_text_t){ .text = " Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus quis urna at ex commodo porta. Aenean rutrum dignissim velit, eu facilisis magna egestas quis. Mauris faucibus a ex id dictum. Donec dapibus metus in tortor tristique, eu mattis ligula ullamcorper. Morbi non luctus nulla, a tempus libero. Nulla facilisi. Vestibulum velit leo, gravida sed lacinia eget, volutpat in magna. ", .pause_sound = false }}});
+    set_text((dialogue_data_t){ .character = "Sir timothy the third sir", .text_data = { (dialogue_text_t){ .text = " Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus quis urna at ex commodo porta. Aenean rutrum dignissim velit, eu facilisis magna egestas quis. Mauris faucibus a ex id dictum. Donec dapibus metus in tortor tristique, eu mattis ligula ullamcorper. Morbi non luctus nulla, a tempus libero. Nulla facilisi. Vestibulum velit leo, gravida sed lacinia eget, volutpat in magna. ", .pause_sound = false }, (dialogue_text_t){ .text = "Hello, World!", .pause_sound = false }}});
 }
 
 static void mainloop(void) {
