@@ -176,6 +176,35 @@ namespace Core {
 
 		text = s_current_text.text_data[text_data_index];
 		text_length = strlen(text.text);
+
+		if (!TTF_DrawSurfaceText(dialogue, x_offset, y_offset, surface)) {
+		    printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
+		    return;
+		}
+
+		int last_line = dialogue->num_lines - 1;
+		TTF_SubString line;
+
+		TTF_GetTextSubStringForLine(dialogue, last_line, &line);
+		
+		x_offset = line.rect.x + line.rect.w + x_offset;
+		y_offset = line.rect.y + line.rect.h - (std::floor(y_offset / 2));
+
+		TTF_DestroyText(dialogue);
+
+		dialogue = TTF_CreateText(sp_text_engine, copy, "", 0);
+
+		if (dialogue == nullptr) {
+		    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
+		    return;
+		}
+
+		if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
+		    printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
+		    return;
+		}
+
+		TTF_SetTextColor(dialogue, 0, 0, 0, 255);
 	    }
 
 	    char c = text.text[char_index++];
