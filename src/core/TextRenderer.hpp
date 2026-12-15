@@ -31,6 +31,7 @@ static SDL_Surface* sp_name_box = nullptr;
 static SDL_Surface* sp_text_box = nullptr;
 static SDL_Surface* sp_continue_indicator = nullptr;
 static bool is_finished_rendering_text = false;
+static bool should_complete_dialogue = false;
 
 namespace Core {
     void initialize_ttf() {
@@ -58,6 +59,14 @@ namespace Core {
 
     inline void set_text(dialogue_data_t text) {
 	s_current_text = text;
+    }
+
+    inline void force_text_completion() {
+	should_complete_text = true;
+    }
+
+    inline bool is_finished_with_current_dialogue() {
+	return is_finished_rendering_text;
     }
 
     void load_assets() {
@@ -173,11 +182,12 @@ namespace Core {
 	int char_index = 0;
 	int current_text_length = 0;
 	
-	for (int i = 0; i <= new_character_count + s_previous_text_length; i++) {
+	for (int i = 0; (i <= new_character_count + s_previous_text_length) || should_complete_dialogue; i++) {
 	    if (char_index == text_length) {
 		char_index = 0;
 		text_data_index++;
 		if (text_data_index >= s_current_text.text_data.size()) {
+		    should_complete_dialogue = false;
 		    break;
 		}
 
