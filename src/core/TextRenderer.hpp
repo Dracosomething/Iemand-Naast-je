@@ -230,7 +230,6 @@ namespace Core {
 	    return;
 	}
 	
-	// if greater then and false then we set the the bool to true otherwise false if not greater then and bool true
 	if  (text_data_index >= s_current_text.text_data.size()) {
 	    is_finished_rendering_text = true;
 	} else {
@@ -309,10 +308,13 @@ namespace Core {
 	    static float movement_timer = 0.0f;    
 	    movement_timer += get_delta_time();
 	    
-	    float direction = (((int) (movement_timer * 100.0f) % 20) >= 10) ? 1.0f : -1.0f;
-	    float movement_scale = (float) ((((int) (movement_timer * 10.0f) % 10) - 1.0f) / 5.0f) * direction;
+	    float current_time = movement_timer * 100.0f;
+	    int speed = 40; // needs to be diffisible by 2, higher means slower
+	    float movement_limit = 500.0f; // larger means less movement
+	    float direction = (((int) current_time % (speed * 2)) >= speed) ? 1.0f : -1.0f;
+	    float movement_scale = (float) ((((int) current_time % speed) - (speed  / 2)) / movement_limit) * direction;
 
-	    SDL_FRect destination = (SDL_FRect){ .x = text_box_texture->w - 40.0f, .y = (text_box_texture->h + 40.0f), .h = (float) continue_indicator_texture->h, .w = (float) continue_indicator_texture->w };
+	    SDL_FRect destination = (SDL_FRect){ .x = text_box_pos.w - 40.0f, .y = (text_box_pos.y + text_box_pos.h - continue_indicator_texture->h - 30.0f) - (movement_scale * 200.0f), .h = (float) continue_indicator_texture->h, .w = (float) continue_indicator_texture->w };
 	    
 	    SDL_RenderTexture(renderer, continue_indicator_texture, nullptr, &destination);
 	}
