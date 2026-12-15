@@ -30,7 +30,7 @@ static dialogue_data_t s_current_text = {};
 static SDL_Surface* sp_name_box = nullptr;
 static SDL_Surface* sp_text_box = nullptr;
 static SDL_Surface* sp_continue_indicator = nullptr;
-static float timer = .0f;
+static bool is_finished_rendering_text = false;
 
 namespace Core {
     void initialize_ttf() {
@@ -129,31 +129,33 @@ namespace Core {
 	TTF_CloseFont(copy);
     }
 
-    bool render_dialogue(SDL_Surface* surface) {
+    void render_dialogue(SDL_Surface* surface) {
+	static float timer = .0f;
+
 	timer += get_delta_time();
 
 	int new_character_count = 0;
-	while (timer >= 0.025) {
+	while (timer >= 1.025) {
 	    new_character_count++;
-	    timer -= 0.025;
+	    timer -= 1.025;
 	}
 
 	TTF_Font* copy = TTF_CopyFont(sp_font);
 	if (copy == nullptr) {
 		printf("[ERROR] Couldn't copy font: %s\n", SDL_GetError());
-		return false;
+		return;
 	}
 
 	TTF_Text* dialogue = TTF_CreateText(sp_text_engine, copy, "", 0);
 
 	if (dialogue == nullptr) {
 	    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
-	    return false;
+	    return;
 	}
 
 	if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
 		printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
-		return false;
+		return;
 	}
 
 	TTF_SetTextColor(dialogue, 0, 0, 0, 255);
@@ -165,19 +167,17 @@ namespace Core {
 
 	int text_length = strlen(text.text);
 
-	int x_offset = 25;
-	int y_offset = 25;
+	int x_offset = 26;
+	int y_offset = 26;
 
 	int char_index = 0;
 	int current_text_length = 0;
 	
-	bool is_finished_rendering_text = false;
-	for (int i = 0; i < new_character_count + s_previous_text_length; i++) {
+	for (int i = 0; i <= new_character_count + s_previous_text_length; i++) {
 	    if (char_index == text_length) {
 		char_index = 0;
 		text_data_index++;
 		if (text_data_index >= s_current_text.text_data.size()) {
-		    is_finished_rendering_text = true;
 		    break;
 		}
 
@@ -186,7 +186,7 @@ namespace Core {
 
 		if (!TTF_DrawSurfaceText(dialogue, x_offset, y_offset, surface)) {
 		    printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
-		    return false;
+		    return;
 		}
 
 		int last_line = dialogue->num_lines - 1;
@@ -203,12 +203,12 @@ namespace Core {
 
 		if (dialogue == nullptr) {
 		    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
-		    return false;
+		    return;
 		}
 
 		if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
 		    printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
-		    return false;
+		    return;
 		}
 
 		TTF_SetTextColor(dialogue, 0, 0, 0, 255);
@@ -217,7 +217,7 @@ namespace Core {
 	    char c = text.text[char_index++];
 	    if (!TTF_AppendTextString(dialogue, &c, 1)) {
 		printf("[ERROR] Couldn't append text to dialogue: %s\n", SDL_GetError());
-		return false;
+		return;
 	    }
 
 	    current_text_length++;
@@ -227,13 +227,18 @@ namespace Core {
 
 	if (!TTF_DrawSurfaceText(dialogue, x_offset, y_offset, surface)) {
 	    printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
-	    return false;
+	    return;
 	}
 	
+	// if greater then and false then we set the the bool to true otherwise false if not greater then and bool true
+	if  (text_data_index >= s_current_text.text_data.size()) {
+	    is_finished_rendering_text = true;
+	} else {
+	    is_finished_rendering_text = false;
+	}
+
 	TTF_DestroyText(dialogue);
 	TTF_CloseFont(copy);
-
-	return is_finished_rendering_text;
     }
 
     void render_text(SDL_Renderer* renderer, SDL_Window* window) {
@@ -266,7 +271,7 @@ namespace Core {
 	}
 
 	render_name(p_name_box);
-	bool is_finished_rendering_text = render_dialogue(p_text_box);
+	render_dialogue(p_text_box);
 
 	SDL_Texture* name_box_texture = SDL_CreateTextureFromSurface(renderer, p_name_box);
 	if (name_box_texture == nullptr) {
@@ -292,8 +297,9 @@ namespace Core {
 	SDL_RenderTexture(renderer, text_box_texture, nullptr, &text_box_pos);
 	SDL_RenderTexture(renderer, name_box_texture, nullptr, &name_box_pos);
 
+	SDL_Texture* continue_indicator_texture = nullptr;
 	if (is_finished_rendering_text) {
-	    SDL_Texture* continue_indicator_texture = SDL_CreateTextureFromSurface(renderer, sp_continue_indicator);
+	    continue_indicator_texture = SDL_CreateTextureFromSurface(renderer, sp_continue_indicator);
 
 	    if (continue_indicator_texture == nullptr) {
 		printf("[ERROR] Failed to turn sp_continue_indicator into texture: %s\n", SDL_GetError());
@@ -306,17 +312,16 @@ namespace Core {
 	    float direction = (((int) (movement_timer * 100.0f) % 20) >= 10) ? 1.0f : -1.0f;
 	    float movement_scale = (float) ((((int) (movement_timer * 10.0f) % 10) - 1.0f) / 5.0f) * direction;
 
-	    SDL_FRect destination = (SDL_FRect){ .x = text_box_texture->w - 40.0f, .y = (text_box_texture->h - 40.0f) * movement_scale, .h = (float) continue_indicator_texture->h, .w = (float) continue_indicator_texture->w };
+	    SDL_FRect destination = (SDL_FRect){ .x = text_box_texture->w - 40.0f, .y = (text_box_texture->h + 40.0f), .h = (float) continue_indicator_texture->h, .w = (float) continue_indicator_texture->w };
 	    
 	    SDL_RenderTexture(renderer, continue_indicator_texture, nullptr, &destination);
-
-	    SDL_DestroyTexture(continue_indicator_texture);
 	}
 
 	SDL_RenderPresent(renderer);
 
 	SDL_DestroyTexture(text_box_texture);
 	SDL_DestroyTexture(name_box_texture);
+	SDL_DestroyTexture(continue_indicator_texture);
 	SDL_DestroySurface(p_text_box);
 	SDL_DestroySurface(p_name_box);
     }
