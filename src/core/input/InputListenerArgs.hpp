@@ -2,6 +2,7 @@
 #define INPUT_LISTENER_ARGS_HPP
 
 #include <cstdint>
+
 #include "InputType.hpp"
 #include "InputEventHandler.hpp"
 #include "WatchingKey.hpp"

@@ -26,8 +26,8 @@ namespace Core::Input {
 
     class InputListener {
     private:
-	    input_listener_args_t args;
-	    SDL_EventFilter event_handler;
+	    input_listener_args_t _args;
+	    SDL_EventFilter _eventHandler;
     
     public:
 	    InputListener(INPUT_TYPE_t input_type, watching_key_t watching_key, InputEventHandler event_handler);

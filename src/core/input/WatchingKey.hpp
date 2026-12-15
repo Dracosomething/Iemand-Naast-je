@@ -9,7 +9,7 @@ namespace Core::Input {
 	    uint8_t controller;
 	    uint8_t mouse;
 	    uint32_t keycode;
-	    bool other;
+	    bool no_code;
     } watching_key_t;
 }
 
