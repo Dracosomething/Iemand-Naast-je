@@ -42,19 +42,22 @@ namespace Core {
 
 	if ((sp_font = TTF_OpenFont("assets/font/42dotSans.ttf", NORMAL_TEXT_SIZE)) == nullptr) {
 		printf("[ERROR] Failed to open font \"assets/font/42dotSans.ttf\": %s\n", SDL_GetError());
+		TTF_Quit();
 		exit(1);
 	}
 
 	if ((sp_text_engine = TTF_CreateSurfaceTextEngine()) == nullptr) {
 		printf("[ERROR] Failed to create text engine: %s\n", SDL_GetError());
+		TTF_Quit();
+		TTF_CloseFont(sp_font);
 		exit(1);
 	}
     }
 
     void uninitialize_ttf() {
 	TTF_Quit();
-	TTF_DestroySurfaceTextEngine(sp_text_engine);
 	TTF_CloseFont(sp_font);
+	TTF_DestroySurfaceTextEngine(sp_text_engine);
     }
 
     inline void set_text(dialogue_data_t text) {
@@ -62,7 +65,7 @@ namespace Core {
     }
 
     inline void force_text_completion() {
-	should_complete_text = true;
+	should_complete_dialogue = true;
     }
 
     inline bool is_finished_with_current_dialogue() {
@@ -90,6 +93,7 @@ namespace Core {
 	
 	if (!TTF_SetFontSize(copy, NAME_TEXT_SIZE)) {
 		printf("[ERROR] Failed to change font size: %s\n", SDL_GetError());
+		TTF_CloseFont(copy);
 		return;
 	}
 
@@ -100,15 +104,25 @@ namespace Core {
 	TTF_Text* text = TTF_CreateText(sp_text_engine, copy, s_current_text.character, name_length);
 	if (text == nullptr) {
 		printf("[ERROR] Failed to create TTF_Text instance for name: %s\n", SDL_GetError());
+		TTF_CloseFont(copy);
 		return;
 	}
 
-	TTF_SetTextColor(text, 0, 0, 0, 255);
+	if (!TTF_SetTextColor(text, 0, 0, 0, 255)) {
+		printf("[ERROR] Failed to set text color of text: %s\n", SDL_GetError());
+		TTF_DestroyText(text);
+		TTF_CloseFont(copy);
+		return;
+	}
 
 	int width;
 	int height;
-
-	TTF_GetStringSize(copy, s_current_text.character, 0, &width, &height);
+	if (!TTF_GetStringSize(copy, s_current_text.character, 0, &width, &height)) {
+		printf("[ERROR] Failed to get the measured size of the string: %s\n", SDL_GetError());
+		TTF_DestroyText(text);
+		TTF_CloseFont(copy);
+		return;
+	}
 	
 	int name_box_width = surface->w - (NAME_BOX_BORDER_SIZE * 2);
 
@@ -118,11 +132,15 @@ namespace Core {
 
 	    if (!TTF_SetFontSize(copy, new_size)) {
 		printf("[ERROR] Failed to change font size: %s\n", SDL_GetError());
+		TTF_DestroyText(text);
+		TTF_CloseFont(copy);
 		return;
 	    }
 	    
 	    if (!TTF_SetTextFont(text, copy)) {
 		printf("[ERROR] Failed to change text font: %s\n", SDL_GetError());
+		TTF_DestroyText(text);
+		TTF_CloseFont(copy);
 		return;
 	    }
 
@@ -131,6 +149,8 @@ namespace Core {
 
 	if (!TTF_DrawSurfaceText(text, NAME_BOX_BORDER_SIZE, (surface->h / 2) - (height / 2), surface)) {
 		printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
+		TTF_DestroyText(text);
+		TTF_CloseFont(copy);
 		return;
 	}
 
@@ -156,18 +176,25 @@ namespace Core {
 	}
 
 	TTF_Text* dialogue = TTF_CreateText(sp_text_engine, copy, "", 0);
-
 	if (dialogue == nullptr) {
 	    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
+	    TTF_CloseFont(copy);
 	    return;
 	}
 
 	if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
 		printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
+		TTF_DestroyText(dialogue);
+		TTF_CloseFont(copy);
 		return;
 	}
 
-	TTF_SetTextColor(dialogue, 0, 0, 0, 255);
+	if (!TTF_SetTextColor(dialogue, 0, 0, 0, 255)) {
+		printf("[ERROR] Failed to change text collor of dialogue: %s\n", SDL_GetError());
+		TTF_DestroyText(dialogue);
+		TTF_CloseFont(copy);
+		return;
+	}
 
 	static int s_previous_text_length = 0;
 	int text_data_index = 0;
@@ -196,13 +223,20 @@ namespace Core {
 
 		if (!TTF_DrawSurfaceText(dialogue, x_offset, y_offset, surface)) {
 		    printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
+		    TTF_DestroyText(dialogue);
+		    TTF_CloseFont(copy);
 		    return;
 		}
 
 		int last_line = dialogue->num_lines - 1;
 		TTF_SubString line;
 
-		TTF_GetTextSubStringForLine(dialogue, last_line, &line);
+		if (!TTF_GetTextSubStringForLine(dialogue, last_line, &line)) {
+		    printf("[ERROR] Could not get substring from dialogue of last line: %s\n", SDL_GetError());    
+		    TTF_DestroyText(dialogue);
+		    TTF_CloseFont(copy);
+		    return;
+		}
 		
 		x_offset = line.rect.x + line.rect.w + x_offset;
 		y_offset = line.rect.y + line.rect.h - (std::floor(y_offset / 2));
@@ -210,23 +244,32 @@ namespace Core {
 		TTF_DestroyText(dialogue);
 
 		dialogue = TTF_CreateText(sp_text_engine, copy, "", 0);
-
 		if (dialogue == nullptr) {
 		    printf("[ERROR] Couldn't create text object: %s\n", SDL_GetError());
+		    TTF_CloseFont(copy);
 		    return;
 		}
 
 		if (!TTF_SetTextWrapWidth(dialogue, (int)(surface->w - 50))) {
 		    printf("[ERROR] Failed to set the text wrap width: %s\n", SDL_GetError());
+		    TTF_DestroyText(dialogue);
+		    TTF_CloseFont(copy);
 		    return;
 		}
 
-		TTF_SetTextColor(dialogue, 0, 0, 0, 255);
+		if (!TTF_SetTextColor(dialogue, 0, 0, 0, 255)) {
+		    printf("[ERROR] Failed to change text color of dialogue: %s\n", SDL_GetError()); 
+		    TTF_DestroyText(dialogue);
+		    TTF_CloseFont(copy);
+		    return;
+		}
 	    }
 
 	    char c = text.text[char_index++];
 	    if (!TTF_AppendTextString(dialogue, &c, 1)) {
 		printf("[ERROR] Couldn't append text to dialogue: %s\n", SDL_GetError());
+		TTF_DestroyText(dialogue);
+		TTF_CloseFont(copy);
 		return;
 	    }
 
@@ -237,6 +280,8 @@ namespace Core {
 
 	if (!TTF_DrawSurfaceText(dialogue, x_offset, y_offset, surface)) {
 	    printf("[ERROR] Failed to draw text to surface: %s\n", SDL_GetError());
+	    TTF_DestroyText(dialogue);
+	    TTF_CloseFont(copy);
 	    return;
 	}
 	
@@ -263,7 +308,17 @@ namespace Core {
 	}
 
 	SDL_Surface* p_name_box = SDL_CreateSurface(sp_name_box->w, sp_name_box->h, sp_name_box->format);
+	if (p_name_box == nullptr) {
+	    printf("[ERROR] Failed to create surface: %s\n", SDL_GetError());
+	    return;
+	}
+
 	SDL_Surface* p_text_box = SDL_CreateSurface(sp_text_box->w, sp_text_box->h, sp_text_box->format);
+	if (p_text_box == nullptr) {
+	    printf("[ERROR] Failed to create surface: %s\n", SDL_GetError());
+	    SDL_DestroySurface(p_name_box);
+	    return;
+	}
 
 	if (!SDL_BlitSurface(sp_name_box, nullptr, p_name_box, nullptr)) {
 	    printf("[ERROR] Failed to copy sp_name_box onto p_name_box: %s\n", SDL_GetError());
@@ -295,6 +350,7 @@ namespace Core {
 	    printf("[ERROR] Failed to turn text_box surface into texture: %s\n", SDL_GetError());
 	    SDL_DestroySurface(p_text_box);
 	    SDL_DestroySurface(p_name_box);
+	    SDL_DestroyTexture(name_box_texture);
 	    return;
 	}
 
@@ -309,9 +365,13 @@ namespace Core {
 	SDL_Texture* continue_indicator_texture = nullptr;
 	if (is_finished_rendering_text) {
 	    continue_indicator_texture = SDL_CreateTextureFromSurface(renderer, sp_continue_indicator);
-
 	    if (continue_indicator_texture == nullptr) {
 		printf("[ERROR] Failed to turn sp_continue_indicator into texture: %s\n", SDL_GetError());
+		SDL_DestroyTexture(text_box_texture);
+		SDL_DestroyTexture(name_box_texture);
+		SDL_DestroyTexture(continue_indicator_texture);
+		SDL_DestroySurface(p_text_box);
+		SDL_DestroySurface(p_name_box);
 		return;
 	    }
 
