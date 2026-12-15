@@ -161,8 +161,8 @@ namespace Core {
 	TTF_CloseFont(copy);
     }
 
-    void render_dialogue(SDL_Surface* surface) {
-	static float timer = .0f;
+    int32_t get_new_character_count() {
+	static float timer = 0.0f;
 
 	timer += get_delta_time();
 
@@ -171,6 +171,12 @@ namespace Core {
 	    new_character_count++;
 	    timer -= 1.025;
 	}
+
+	return new_character_count;
+    }
+
+    void render_dialogue(SDL_Surface* surface) {
+	int32_t new_character_count = get_new_character_count();
 
 	TTF_Font* copy = TTF_CopyFont(sp_font);
 	if (copy == nullptr) {
