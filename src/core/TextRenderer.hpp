@@ -30,28 +30,30 @@ static dialogue_data_t s_current_text = {};
 static SDL_Surface* sp_name_box = nullptr;
 static SDL_Surface* sp_text_box = nullptr;
 static SDL_Surface* sp_continue_indicator = nullptr;
-static bool is_finished_rendering_text = false;
-static bool should_complete_dialogue = false;
+static bool s_is_finished_rendering_text = false;
+static bool s_should_complete_dialogue = false;
 
 namespace Core {
-    void initialize_ttf() {
+    bool initialize_ttf() {
 	if (!TTF_Init()) {
 		printf("[ERROR] Couldn't initialize TTF: %s\n", SDL_GetError());
-		exit(1);
+		return false;
 	}
 
 	if ((sp_font = TTF_OpenFont("assets/font/42dotSans.ttf", NORMAL_TEXT_SIZE)) == nullptr) {
 		printf("[ERROR] Failed to open font \"assets/font/42dotSans.ttf\": %s\n", SDL_GetError());
 		TTF_Quit();
-		exit(1);
+		return false;
 	}
 
 	if ((sp_text_engine = TTF_CreateSurfaceTextEngine()) == nullptr) {
 		printf("[ERROR] Failed to create text engine: %s\n", SDL_GetError());
 		TTF_Quit();
 		TTF_CloseFont(sp_font);
-		exit(1);
+		return false;
 	}
+
+	return true;
     }
 
     void uninitialize_ttf() {
@@ -60,28 +62,29 @@ namespace Core {
 	TTF_DestroySurfaceTextEngine(sp_text_engine);
     }
 
-    inline void set_text(dialogue_data_t text) {
-	s_current_text = text;
-    }
-
-    inline void force_text_completion() {
-	should_complete_dialogue = true;
-    }
-
-    inline bool is_finished_with_current_dialogue() {
-	return is_finished_rendering_text;
-    }
-
-    void load_assets() {
+    bool load_assets() {
 	sp_name_box = load_png("assets/NamePlate.png");
 	sp_text_box = load_png("assets/TextBox.png");
 	sp_continue_indicator = load_png("assets/ContinueIndicator.png");
+	return sp_name_box == nullptr || sp_text_box == nullptr || sp_continue_indicator == nullptr;
     }
 
     void unload_assets() {
 	unload_png(sp_name_box);
 	unload_png(sp_text_box);
 	unload_png(sp_continue_indicator);
+    }
+
+    inline void set_text(dialogue_data_t text) {
+	s_current_text = text;
+    }
+
+    inline void force_text_completion() {
+	s_should_complete_dialogue = true;
+    }
+
+    inline bool is_finished_with_current_dialogue() {
+	return s_is_finished_rendering_text;
     }
 
     void render_name(SDL_Surface* surface) {
@@ -115,8 +118,8 @@ namespace Core {
 		return;
 	}
 
-	int width;
-	int height;
+	int32_t width;
+	int32_t height;
 	if (!TTF_GetStringSize(copy, s_current_text.character, 0, &width, &height)) {
 		printf("[ERROR] Failed to get the measured size of the string: %s\n", SDL_GetError());
 		TTF_DestroyText(text);
@@ -124,11 +127,11 @@ namespace Core {
 		return;
 	}
 	
-	int name_box_width = surface->w - (NAME_BOX_BORDER_SIZE * 2);
+	int32_t name_box_width = surface->w - (NAME_BOX_BORDER_SIZE * 2);
 
 	if (width > name_box_width) {
 	    float ratio = (float)width / (float)name_box_width;
-	    int new_size = (int)std::floorf(((float)NAME_TEXT_SIZE / (float)ratio)) - 1;
+	    int32_t new_size = (int32_t)std::floorf(((float)NAME_TEXT_SIZE / (float)ratio)) - 1;
 
 	    if (!TTF_SetFontSize(copy, new_size)) {
 		printf("[ERROR] Failed to change font size: %s\n", SDL_GetError());
@@ -163,7 +166,7 @@ namespace Core {
 
 	timer += get_delta_time();
 
-	int new_character_count = 0;
+	int32_t new_character_count = 0;
 	while (timer >= 1.025) {
 	    new_character_count++;
 	    timer -= 1.025;
@@ -196,25 +199,25 @@ namespace Core {
 		return;
 	}
 
-	static int s_previous_text_length = 0;
-	int text_data_index = 0;
+	static int32_t s_previous_text_length = 0;
+	uint32_t text_data_index = 0;
 
 	dialogue_text_t text = s_current_text.text_data[text_data_index];
 
-	int text_length = strlen(text.text);
+	size_t text_length = strlen(text.text);
 
-	int x_offset = 26;
-	int y_offset = 26;
+	int32_t x_offset = 26;
+	int32_t y_offset = 26;
 
-	int char_index = 0;
-	int current_text_length = 0;
+	uint32_t char_index = 0;
+	int32_t current_text_length = 0;
 	
-	for (int i = 0; (i <= new_character_count + s_previous_text_length) || should_complete_dialogue; i++) {
+	for (int32_t i = 0; (i <= new_character_count + s_previous_text_length) || s_should_complete_dialogue; i++) {
 	    if (char_index == text_length) {
 		char_index = 0;
 		text_data_index++;
 		if (text_data_index >= s_current_text.text_data.size()) {
-		    should_complete_dialogue = false;
+		    s_should_complete_dialogue = false;
 		    break;
 		}
 
@@ -228,7 +231,7 @@ namespace Core {
 		    return;
 		}
 
-		int last_line = dialogue->num_lines - 1;
+		int32_t last_line = dialogue->num_lines - 1;
 		TTF_SubString line;
 
 		if (!TTF_GetTextSubStringForLine(dialogue, last_line, &line)) {
@@ -286,9 +289,9 @@ namespace Core {
 	}
 	
 	if  (text_data_index >= s_current_text.text_data.size()) {
-	    is_finished_rendering_text = true;
+	    s_is_finished_rendering_text = true;
 	} else {
-	    is_finished_rendering_text = false;
+	    s_is_finished_rendering_text = false;
 	}
 
 	TTF_DestroyText(dialogue);
@@ -300,8 +303,8 @@ namespace Core {
 	    return;
 	}
 
-	int width;
-	int height;
+	int32_t width;
+	int32_t height;
 	if (!SDL_GetWindowSize(window, &width, &height)) {
 	    printf("[ERROR] Failed to get the window size: %s\n", SDL_GetError());
 	    return;
@@ -363,7 +366,7 @@ namespace Core {
 	SDL_RenderTexture(renderer, name_box_texture, nullptr, &name_box_pos);
 
 	SDL_Texture* continue_indicator_texture = nullptr;
-	if (is_finished_rendering_text) {
+	if (s_is_finished_rendering_text) {
 	    continue_indicator_texture = SDL_CreateTextureFromSurface(renderer, sp_continue_indicator);
 	    if (continue_indicator_texture == nullptr) {
 		printf("[ERROR] Failed to turn sp_continue_indicator into texture: %s\n", SDL_GetError());
@@ -379,12 +382,12 @@ namespace Core {
 	    movement_timer += get_delta_time();
 	    
 	    float current_time = movement_timer * 100.0f;
-	    int speed = 40; // needs to be diffisible by 2, higher means slower
+	    int32_t speed = 40; // needs to be diffisible by 2, higher means slower
 	    float movement_limit = 500.0f; // larger means less movement
-	    float direction = (((int) current_time % (speed * 2)) >= speed) ? 1.0f : -1.0f;
-	    float movement_scale = (float) ((((int) current_time % speed) - (speed  / 2)) / movement_limit) * direction;
+	    float direction = (((int32_t) current_time % (speed * 2)) >= speed) ? 1.0f : -1.0f;
+	    float movement_scale = (float) ((((int32_t) current_time % speed) - (speed  / 2)) / movement_limit) * direction;
 
-	    SDL_FRect destination = (SDL_FRect){ .x = text_box_pos.w - 40.0f, .y = (text_box_pos.y + text_box_pos.h - continue_indicator_texture->h - 30.0f) - (movement_scale * 200.0f), .h = (float) continue_indicator_texture->h, .w = (float) continue_indicator_texture->w };
+	    SDL_FRect destination = (SDL_FRect){ .x = text_box_pos.w - 40.0f, .y = (text_box_pos.y + text_box_pos.h - continue_indicator_texture->h - 30.0f) - (movement_scale * 200.0f), .w = (float) continue_indicator_texture->w, .h = (float) continue_indicator_texture->h };
 	    
 	    SDL_RenderTexture(renderer, continue_indicator_texture, nullptr, &destination);
 	}
