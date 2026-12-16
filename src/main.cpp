@@ -71,6 +71,7 @@ static void mainloop(void) {
 
 int main(int argc, char** argv) {
     initialize_game();
+	Core::add_sprite(spRenderer,"test-sprite");
 
 #ifdef __EMSCRIPTEN__
     emscripten_set_main_loop(mainloop, BROWSER_FPS, true);

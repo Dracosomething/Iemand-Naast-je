@@ -11,9 +11,11 @@
 #include <string>
 
 namespace Core {
+	class Sprite;
+
 	typedef struct {
 		SDL_Texture* background;
-		std::vector<SDL_Surface*> sprites; // moet sprite classen opslaan
+		std::vector<Sprite*> sprites; // moet sprite class instances opslaan
 	} render_targets_t;
 
 	typedef struct {
@@ -21,18 +23,31 @@ namespace Core {
 		std::vector<char*>* expressions;
 	} enumerate_dir_args;
 
+	bool is_in_vector(char* str, std::vector<char*> vector) {
+		for (char* i : vector) {
+			if (strcmp(str, i) == 0)
+				return false;
+		}
+		return true;
+	}
+
 	SDL_EnumerationResult enumerate_sprite_dir(void* userdata, const char* dirname, const char* filename) {
 		enumerate_dir_args args = *((enumerate_dir_args*)userdata);
+		std::vector<char*> expressions = *args.expressions;
+		std::vector<char*> poses = *args.poses;
 
 		char* token = strtok((char*)filename, "_");
 
-		if (token != NULL) {
-			args.expressions->push_back(token);
-			token = strtok(NULL, "_");
+		if (token != nullptr && !is_in_vector(token, expressions)) {
+			expressions.push_back(token);
+		}
+		// printf("%s\n", token);
 
-			if (token != NULL) {
-				args.poses->push_back(token);
-			}
+		token = strtok(nullptr, "_");
+
+		if (token != nullptr && !is_in_vector(token, poses)) {
+			token = strtok(token, ".");
+			poses.push_back(token);
 		}
 
 		// alles voor _ en alles na _
@@ -44,34 +59,45 @@ namespace Core {
 		//    	// token = substr(0, res) // get everything to _
 		//    	// erase(0, res + 1) remove everything before _ including _
 
-		for (char* i : *args.expressions)
-			printf("%s\n");
+		for (char* i : *args.expressions) {
+			printf("%s\n", i);
+		}
 
-		for (char* i : *args.poses)
-			printf("%s\n");
+		printf("/////////////////////////////////////////\n");
+		// for (char* i : *args.poses)
+		// 	printf("%s\n", i);
+
+		return SDL_ENUM_CONTINUE;
 	}
 
 	class Sprite {
 	private:
-		int x;
-		int y;
-		int z;
+		int x = 0;
+		int y = 0;
+		int z = 0;
 		char* sprite_name;
 		std::vector<char*> pose_types;
 		std::vector<char*> expression_types;
 		int index_expression = 0;
 		int index_pose = 0;
+		SDL_Texture* texture;
 
 	public:
-		Sprite(char* sprite) {
+		Sprite(char* sprite/*, SDL_Texture* texture*/) {
 			sprite_name = sprite;
 			char* buffer = nullptr;
+			this->texture = texture;
 
 			SDL_asprintf(&buffer, "assets/%s", sprite);
+			// if (surface == nullptr) {
+			//   printf("Could not load file at %s as surface: %s\n", path, SDL_GetError());
+			//   return nullptr;
+			// }
 
-			enumerate_dir_args args = (enumerate_dir_args){ .expressions = &expression_types, .poses = &pose_types };
+			enumerate_dir_args args = (enumerate_dir_args){ .poses = &pose_types, .expressions = &expression_types };
 
 			SDL_EnumerateDirectory(buffer, enumerate_sprite_dir, (void*)(&args));
+			printf("hello\n");
 
 			SDL_free(buffer);
 		}
@@ -97,6 +123,10 @@ namespace Core {
 
 		inline void set_pose() {
 
+		}
+
+		inline SDL_Texture* get_texture() {
+			return texture;
 		}
 
 		void render() {
@@ -137,22 +167,27 @@ namespace Core {
     }
 
 	// add new sprite to render
-	SDL_Surface* add_sprite(char* path) {
-    	SDL_Surface* surface = SDL_LoadSurface(path);
-    	Sprite* sprite = new Sprite((char*)"test-sprite");
+	Sprite* add_sprite(SDL_Renderer* renderer, char* name) {
 
+  //   	const char* path = strcat("assets/", name);
+	 //
+  //   	SDL_Surface* surface = SDL_LoadSurface(path);
+	 //
+		// printf("%s\n", path); //debug line
+  // 		if (surface == nullptr) {
+  // 			printf("Could not load file at %s as surface: %s\n", path, SDL_GetError());
+  // 			return nullptr;
+  // 		}
 
+	    // SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
 
-    	if (surface == nullptr) {
-    		printf("Could not load file at %s as surface: %s\n", path, SDL_GetError());
-    		return nullptr;
-    	}
+    	Sprite* sprite = new Sprite(name);
 
-		render_targets.sprites.push_back(surface);
-    	return surface;
+  		render_targets.sprites.push_back(sprite);
+  		return sprite;
     }
 
-	void manipulate_sprite() {
+	void move_sprite() {
 
     }
 
@@ -165,14 +200,15 @@ namespace Core {
 	    	}
 	    }
 
-    	for (SDL_Surface* sprite: render_targets.sprites) {
-    		SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, sprite);
-    		if (!SDL_RenderTexture(renderer, texture, nullptr, nullptr)) {
-    			printf("Could not write texture to renderer: %s\n", SDL_GetError());
-    			return;
-    		}
-    		SDL_DestroyTexture(texture);
-    	}
+    	// for (Sprite* sprite: render_targets.sprites) {
+    	// 	// SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, sprite);
+    	// 	SDL_Texture* texture = sprite->get_texture();
+    	// 	if (!SDL_RenderTexture(renderer, texture, nullptr, nullptr)) {
+    	// 		printf("Could not write texture to renderer: %s\n", SDL_GetError());
+    	// 		return;
+    	// 	}
+    	// 	SDL_DestroyTexture(texture);
+    	// }
 
     	SDL_RenderPresent(renderer);
     }
@@ -182,9 +218,9 @@ namespace Core {
 	    	SDL_DestroyTexture(render_targets.background);
 	    }
 
-	    for (SDL_Surface* sprite: render_targets.sprites) {
+	    for (Sprite* sprite: render_targets.sprites) {
 	    	if (sprite != nullptr) {
-	    		SDL_DestroySurface(sprite);
+	    		delete sprite;
 	    	}
 	    }
     }
